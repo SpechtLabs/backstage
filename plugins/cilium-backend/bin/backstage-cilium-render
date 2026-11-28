@@ -1,0 +1,4 @@
+#!/usr/bin/env node
+// Renders a cluster's network policies from local catalog checkouts: see
+// the package README.
+require('../dist/cli.cjs.js');

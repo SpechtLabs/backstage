@@ -1,0 +1,64 @@
+{
+  "name": "@spechtlabs/backstage-plugin-cilium-backend",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Renders Cilium network policies (a default deny, and an allow per catalog flow) from the Backstage catalog, serves them to the Cilium frontend plugin, and publishes them to GitHub as a pull request or a push.",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "backstage": {
+    "role": "backend-plugin",
+    "pluginId": "cilium",
+    "pluginPackages": [
+      "@spechtlabs/backstage-plugin-catalog-backend-module-cilium",
+      "@spechtlabs/backstage-plugin-cilium",
+      "@spechtlabs/backstage-plugin-cilium-backend",
+      "@spechtlabs/backstage-plugin-cilium-common"
+    ]
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "bin",
+    "config.d.ts"
+  ],
+  "scripts": {
+    "build": "backstage-cli package build",
+    "lint": "backstage-cli package lint",
+    "test": "backstage-cli package test",
+    "clean": "backstage-cli package clean",
+    "prepack": "backstage-cli package prepack",
+    "postpack": "backstage-cli package postpack"
+  },
+  "dependencies": {
+    "@backstage/backend-plugin-api": "^1.12.0",
+    "@backstage/catalog-model": "^1.10.3",
+    "@backstage/integration": "^2.2.0",
+    "@backstage/plugin-catalog-node": "^3.0.0",
+    "@spechtlabs/backstage-plugin-cilium-common": "workspace:^",
+    "express-promise-router": "^4.1.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@backstage/cli": "^0.36.8"
+  },
+  "configSchema": "config.d.ts",
+  "bin": {
+    "backstage-cilium-render": "bin/backstage-cilium-render"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./cli": "./src/cli.ts",
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "cli": [
+        "src/cli.ts"
+      ],
+      "package.json": [
+        "package.json"
+      ]
+    }
+  }
+}

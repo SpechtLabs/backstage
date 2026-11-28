@@ -20,13 +20,13 @@ import { NotificationsSidebarItem } from '@backstage/plugin-notifications';
  *   Search
  *   Catalog, APIs                                the catalog
  *   Docs, Explore                                about what is in it
- *   Tailscale
+ *   Tailscale, Network policy                    the networks' policies
  *   (space)
  *   Notifications, DevTools, Entity Validation   running Backstage
  *   Settings
  *
  * Pages are placed by their nav item's id, page:<plugin id>. A page this
- * doesn't place or skip still shows up, after Tailscale. Skipped pages keep
+ * doesn't place or skip still shows up, after Network policy. Skipped pages keep
  * their routes, only their nav item goes.
  */
 export const SidebarContent = NavContentBlueprint.make({
@@ -67,6 +67,7 @@ export const SidebarContent = NavContentBlueprint.make({
               {nav.take('page:explore')}
               <Divider />
               {nav.take('page:tailscale')}
+              {nav.take('page:cilium')}
               <Divider />
               {nav.rest({ sortBy: 'title' })}
             </SidebarScrollWrapper>

@@ -7,6 +7,7 @@ import { openCostPlugin } from './modules/opencost';
 import { themeModule } from './modules/theme';
 import { homeModule } from './modules/home';
 import tailscalePlugin from '@spechtlabs/backstage-plugin-tailscale';
+import ciliumPlugin from '@spechtlabs/backstage-plugin-cilium';
 
 export default createApp({
   features: [
@@ -19,5 +20,6 @@ export default createApp({
     apiDocsGrpcModule,
     openCostPlugin,
     tailscalePlugin,
+    ciliumPlugin,
   ],
 });

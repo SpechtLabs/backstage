@@ -1,0 +1,41 @@
+{
+  "name": "@spechtlabs/backstage-plugin-catalog-backend-module-cilium",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Catalog module for kind: Cilium entities: validation and relations for cluster network policies kept in the Backstage catalog.",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "backstage": {
+    "role": "backend-plugin-module",
+    "pluginId": "catalog",
+    "pluginPackages": [
+      "@spechtlabs/backstage-plugin-catalog-backend-module-cilium",
+      "@spechtlabs/backstage-plugin-cilium",
+      "@spechtlabs/backstage-plugin-cilium-backend",
+      "@spechtlabs/backstage-plugin-cilium-common"
+    ],
+    "pluginPackage": "@spechtlabs/backstage-plugin-cilium-backend"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "backstage-cli package build",
+    "lint": "backstage-cli package lint",
+    "test": "backstage-cli package test",
+    "clean": "backstage-cli package clean",
+    "prepack": "backstage-cli package prepack",
+    "postpack": "backstage-cli package postpack"
+  },
+  "dependencies": {
+    "@backstage/backend-plugin-api": "^1.12.0",
+    "@backstage/catalog-model": "^1.10.3",
+    "@backstage/plugin-catalog-node": "^3.0.0",
+    "@spechtlabs/backstage-plugin-cilium-common": "workspace:^"
+  },
+  "devDependencies": {
+    "@backstage/cli": "^0.36.8"
+  }
+}

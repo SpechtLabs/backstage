@@ -251,6 +251,7 @@ devTools:
       - catalog
       - search
       - tailscale
+      - cilium
       - tech-insights
       - scaffolder
       - notifications
@@ -260,6 +261,11 @@ devTools:
 # and the services' tailnet annotations. A policy entity's spec.publish says
 # where its file goes; Backstage writes only to the repositories listed here.
 tailscale:
+  allowedRepos: []
+
+# The repositories (owner/name) Backstage may write a Cilium policy's
+# rendered file to (its spec.publish). None locally.
+cilium:
   allowedRepos: []
 
 # Explore: the tools next to the catalog's domains and systems.

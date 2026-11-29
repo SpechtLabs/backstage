@@ -50,10 +50,16 @@ export function portCovers(outer: PortRange, inner: PortRange): boolean {
 
 /**
  * A set of ports, without entries another one covers, sorted. An empty list
- * stands for every port, and absorbs everything.
+ * stands for every port of every protocol, and absorbs everything; every port
+ * of one protocol (`udp:*`) stays an entry of its own.
  */
 export function mergePorts(sets: PortRange[][]): PortRange[] {
-  if (sets.some(s => !s.length || s.some(isAnyPort))) return [];
+  if (
+    sets.some(
+      s => !s.length || s.some(p => isAnyPort(p) && p.protocol === 'ANY'),
+    )
+  )
+    return [];
   const all = sets.flat();
   const kept = all.filter(
     (p, i) =>

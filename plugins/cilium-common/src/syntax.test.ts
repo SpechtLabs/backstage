@@ -32,6 +32,9 @@ describe('ports', () => {
     ).toEqual(['tcp:443', '8080']);
     expect(mergePorts([p('tcp:443'), []])).toEqual([]);
     expect(mergePorts([p('tcp:443'), p('*')])).toEqual([]);
+    expect(
+      mergePorts([p('udp:*'), p('udp:53', 'tcp:443')]).map(formatPort),
+    ).toEqual(['udp:*', 'tcp:443']);
   });
 });
 

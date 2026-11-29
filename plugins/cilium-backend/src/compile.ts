@@ -7,6 +7,7 @@ import {
   CILIUM_KIND,
   isCiliumOfType,
   formatPort,
+  isAnyPort,
   mergePorts,
   parseLabelSelector,
   parsePort,
@@ -105,11 +106,16 @@ type Json = any;
 function toPorts(ranges: PortRange[]): Json[] {
   return [
     {
-      ports: ranges.map(r => ({
-        port: String(r.from),
-        ...(r.to !== r.from ? { endPort: r.to } : {}),
-        protocol: r.protocol,
-      })),
+      // Port 0 is every port of the protocol (udp:*).
+      ports: ranges.map(r =>
+        isAnyPort(r)
+          ? { port: '0', protocol: r.protocol }
+          : {
+              port: String(r.from),
+              ...(r.to !== r.from ? { endPort: r.to } : {}),
+              protocol: r.protocol,
+            },
+      ),
     },
   ];
 }

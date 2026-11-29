@@ -270,6 +270,28 @@ describe('compileAll', () => {
     ]);
   });
 
+  it('keeps every port of one protocol to that protocol', () => {
+    const [withVpn] = compileAll(
+      catalog([
+        component(
+          'vpn',
+          ns('vpn', 'app=vpn', {
+            'specht-labs.de/cilium-allow': 'entity:world',
+            'specht-labs.de/cilium-ports': 'udp:*',
+          }),
+        ),
+      ]),
+    ).policies;
+    const vpn = yaml
+      .parseAllDocuments(withVpn.text)
+      .map(d => d.toJS())
+      .find(d => d.metadata.name === 'allow-component-vpn');
+    expect(vpn.spec.ingress).toContainEqual({
+      fromEntities: ['world'],
+      toPorts: [{ ports: [{ port: '0', protocol: 'UDP' }] }],
+    });
+  });
+
   it('says where each rule comes from, and where each document is', () => {
     expect(policy.text).toContain(
       '# to component:store\n    #   component:web consumes api:store\n',

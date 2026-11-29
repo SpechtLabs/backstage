@@ -13193,9 +13193,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@spechtlabs/backstage-plugin-cilium-backend@npm:^0.1.2":
-  version: 0.1.2
-  resolution: "@spechtlabs/backstage-plugin-cilium-backend@npm:0.1.2"
+"@spechtlabs/backstage-plugin-cilium-backend@npm:^0.2.0":
+  version: 0.2.0
+  resolution: "@spechtlabs/backstage-plugin-cilium-backend@npm:0.2.0"
   dependencies:
     "@backstage/backend-plugin-api": "npm:^1.12.0"
     "@backstage/catalog-model": "npm:^1.10.3"
@@ -13206,21 +13206,11 @@ __metadata:
     yaml: "npm:^2.9.1"
   bin:
     backstage-cilium-render: bin/backstage-cilium-render
-  checksum: 10c0/864a934cce760650d61053a387584dde2c00e2e9c968ea0f251ee2cdec3764c0cb0813457c5924deae9116fd27c58db68957b2bda3ddfe3174254c7687d0c155
+  checksum: 10c0/0a9d72cfcece8405d1a960341c16f68a54c9ab5fd8fa3a8c8d5d388d2f97b1e599fd0735eebb1f3a013148491acb54e0e32bf0e782a3649dfd15771b536c3d22
   languageName: node
   linkType: hard
 
-"@spechtlabs/backstage-plugin-cilium-common@npm:^0.1.0":
-  version: 0.1.0
-  resolution: "@spechtlabs/backstage-plugin-cilium-common@npm:0.1.0"
-  dependencies:
-    "@backstage/catalog-model": "npm:^1.10.3"
-    "@backstage/types": "npm:^1.2.2"
-  checksum: 10c0/d59a3cb7c450080ca9cf91d2e4671f01a4fb8e213308f19674e4527c0a432446a32c5532f045e2d2dfcd1b7af26ab88be9137e0d0ae82b0192360ca1e8502b4a
-  languageName: node
-  linkType: hard
-
-"@spechtlabs/backstage-plugin-cilium-common@npm:^0.1.1":
+"@spechtlabs/backstage-plugin-cilium-common@npm:^0.1.0, @spechtlabs/backstage-plugin-cilium-common@npm:^0.1.1":
   version: 0.1.1
   resolution: "@spechtlabs/backstage-plugin-cilium-common@npm:0.1.1"
   dependencies:
@@ -13230,9 +13220,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@spechtlabs/backstage-plugin-cilium@npm:^0.1.0":
-  version: 0.1.0
-  resolution: "@spechtlabs/backstage-plugin-cilium@npm:0.1.0"
+"@spechtlabs/backstage-plugin-cilium@npm:^0.1.2":
+  version: 0.1.2
+  resolution: "@spechtlabs/backstage-plugin-cilium@npm:0.1.2"
   dependencies:
     "@backstage/catalog-model": "npm:^1.10.3"
     "@backstage/core-components": "npm:^0.18.16"
@@ -13240,47 +13230,47 @@ __metadata:
     "@backstage/plugin-catalog-react": "npm:^4.0.0"
     "@material-ui/core": "npm:^4.12.2"
     "@material-ui/icons": "npm:^4.9.1"
-    "@spechtlabs/backstage-plugin-cilium-common": "npm:^0.1.0"
+    "@spechtlabs/backstage-plugin-cilium-common": "npm:^0.1.1"
   peerDependencies:
     react: ^16.13.1 || ^17.0.0 || ^18.0.0
     react-dom: ^16.13.1 || ^17.0.0 || ^18.0.0
     react-router-dom: ^6.3.0
-  checksum: 10c0/7594ea0cd8abe1dd26c745471881bb45c12d5b178e80b7dc65f5dee4c155950d6a0d26147e8a075a0c5b2a8c9298134fd7dd78bfab993f77cb80305fd2a6a4a9
+  checksum: 10c0/ee99ba8b3f200170662bc4e4ae197ba565cf59264da4d2b0e5d3fca47578652fbfc57c0365ee6465f60ca7ba4f4a921e5799568ba06c3ed3bde7621232ad7bf4
   languageName: node
   linkType: hard
 
-"@spechtlabs/backstage-plugin-tailscale-backend@npm:^0.1.1":
-  version: 0.1.1
-  resolution: "@spechtlabs/backstage-plugin-tailscale-backend@npm:0.1.1"
+"@spechtlabs/backstage-plugin-tailscale-backend@npm:^0.2.0":
+  version: 0.2.0
+  resolution: "@spechtlabs/backstage-plugin-tailscale-backend@npm:0.2.0"
   dependencies:
     "@backstage/backend-plugin-api": "npm:^1.12.0"
     "@backstage/catalog-model": "npm:^1.10.3"
     "@backstage/integration": "npm:^2.2.0"
     "@backstage/plugin-catalog-node": "npm:^3.0.0"
     "@backstage/types": "npm:^1.2.2"
-    "@spechtlabs/backstage-plugin-tailscale-common": "npm:^0.1.1"
+    "@spechtlabs/backstage-plugin-tailscale-common": "npm:^0.1.2"
     express-promise-router: "npm:^4.1.1"
     jsonc-parser: "npm:^2.2.1"
     yaml: "npm:^2.9.1"
   bin:
     backstage-tailscale-diff: bin/backstage-tailscale-diff
-  checksum: 10c0/bdffdd378605603d336189286ea82b4dfae1b8c71d4423e118f7178a7d9462717c8b38dd0b2525cfd8ef1eec7807996151b53557c2f7509db5abd2b4f8379027
+  checksum: 10c0/7e84ece1acc0428c37253148e25854bf206cf6c5934bbd58bb51a58006f73bd08b251f706255731dfcc59e9d50bee726a6c1e90bcabb2ba4f952e4a839989351
   languageName: node
   linkType: hard
 
-"@spechtlabs/backstage-plugin-tailscale-common@npm:^0.1.1":
-  version: 0.1.1
-  resolution: "@spechtlabs/backstage-plugin-tailscale-common@npm:0.1.1"
+"@spechtlabs/backstage-plugin-tailscale-common@npm:^0.1.1, @spechtlabs/backstage-plugin-tailscale-common@npm:^0.1.2":
+  version: 0.1.2
+  resolution: "@spechtlabs/backstage-plugin-tailscale-common@npm:0.1.2"
   dependencies:
     "@backstage/catalog-model": "npm:^1.10.3"
     "@backstage/types": "npm:^1.2.2"
-  checksum: 10c0/c97951ac603dd9d5fbcb2050a4485759811fba08aee0b8caf79899d5869892260e00b32d78c66c43b8097bf6575d3d458e9b5886b4c005bbfe9061c12121c72d
+  checksum: 10c0/49d7ee0307dca345922a3637beefdc9495100bfd6ebae5d3a88eb3768147a8a2d947e67cf938dc0dc1478e1dc6530e280975ab4305ed17b7fe5c0329e895a2b1
   languageName: node
   linkType: hard
 
-"@spechtlabs/backstage-plugin-tailscale@npm:^0.1.2":
-  version: 0.1.2
-  resolution: "@spechtlabs/backstage-plugin-tailscale@npm:0.1.2"
+"@spechtlabs/backstage-plugin-tailscale@npm:^0.2.0":
+  version: 0.2.0
+  resolution: "@spechtlabs/backstage-plugin-tailscale@npm:0.2.0"
   dependencies:
     "@backstage/catalog-model": "npm:^1.10.3"
     "@backstage/core-components": "npm:^0.18.16"
@@ -13288,12 +13278,12 @@ __metadata:
     "@backstage/plugin-catalog-react": "npm:^4.0.0"
     "@material-ui/core": "npm:^4.12.2"
     "@material-ui/icons": "npm:^4.9.1"
-    "@spechtlabs/backstage-plugin-tailscale-common": "npm:^0.1.1"
+    "@spechtlabs/backstage-plugin-tailscale-common": "npm:^0.1.2"
   peerDependencies:
     react: ^16.13.1 || ^17.0.0 || ^18.0.0
     react-dom: ^16.13.1 || ^17.0.0 || ^18.0.0
     react-router-dom: ^6.3.0
-  checksum: 10c0/421e8c16d6a0ed5b8bd08e9da98f5ca20c7603c4fc3a5359ab11baa85dda9ac0ae9850ca25704b7dea1d3af8b45831a05ae83c3e9c53a69fac719bc8aa878f55
+  checksum: 10c0/8cfede1e356589958e5317b52be6301ef354b996cdc5512483d3b5d8bc1f087b52354500676376409b0fec69572f7d90f4c8136d202a1039fd3c6df54e0651fe
   languageName: node
   linkType: hard
 
@@ -16980,8 +16970,8 @@ __metadata:
     "@roadiehq/backstage-plugin-github-insights": "npm:^3.6.1"
     "@roadiehq/backstage-plugin-github-pull-requests": "npm:^3.9.1"
     "@samuel.fabel/plugin-grpc-docs": "npm:^0.1.0"
-    "@spechtlabs/backstage-plugin-cilium": "npm:^0.1.0"
-    "@spechtlabs/backstage-plugin-tailscale": "npm:^0.1.2"
+    "@spechtlabs/backstage-plugin-cilium": "npm:^0.1.2"
+    "@spechtlabs/backstage-plugin-tailscale": "npm:^0.2.0"
     "@testing-library/dom": "npm:^9.0.0"
     "@testing-library/jest-dom": "npm:^6.0.0"
     "@testing-library/react": "npm:^14.0.0"
@@ -17636,8 +17626,8 @@ __metadata:
     "@opentelemetry/sdk-node": "npm:^0.301.2"
     "@spechtlabs/backstage-plugin-catalog-backend-module-cilium": "npm:^0.1.0"
     "@spechtlabs/backstage-plugin-catalog-backend-module-tailscale": "npm:^0.1.1"
-    "@spechtlabs/backstage-plugin-cilium-backend": "npm:^0.1.2"
-    "@spechtlabs/backstage-plugin-tailscale-backend": "npm:^0.1.1"
+    "@spechtlabs/backstage-plugin-cilium-backend": "npm:^0.2.0"
+    "@spechtlabs/backstage-plugin-tailscale-backend": "npm:^0.2.0"
     "@types/luxon": "npm:^3.7.6"
     app: "link:../app"
     better-sqlite3: "npm:^12.0.0"

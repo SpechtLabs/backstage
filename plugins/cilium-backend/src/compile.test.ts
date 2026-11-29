@@ -292,6 +292,25 @@ describe('compileAll', () => {
     });
   });
 
+  it('allows DNS names as the world without an L7 proxy', () => {
+    const entities = catalog();
+    (entities.find(e => e.kind === 'Cilium')!.spec as any).l7Proxy = false;
+    const [noL7] = compileAll(entities).policies;
+    expect(noL7.l7Proxy).toBe(false);
+    const docs = yaml.parseAllDocuments(noL7.text).map(d => d.toJS());
+    expect(docs[0].spec.egress[0].toPorts[0].rules).toBeUndefined();
+    const web = docs.find(d => d.metadata.name === 'allow-component-web');
+    expect(web.spec.egress.filter((r: any) => r.toFQDNs)).toEqual([]);
+    expect(web.spec.egress).toContainEqual({
+      toEntities: ['world'],
+      toPorts: [{ ports: [{ port: '443', protocol: 'TCP' }] }],
+    });
+    expect(noL7.text).toContain('no L7 proxy on this cluster, so the world');
+    expect(noL7.diagnostics).toEqual(
+      compileAll(catalog()).policies[0].diagnostics,
+    );
+  });
+
   it('says where each rule comes from, and where each document is', () => {
     expect(policy.text).toContain(
       '# to component:store\n    #   component:web consumes api:store\n',

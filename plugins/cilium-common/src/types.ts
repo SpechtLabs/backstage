@@ -119,6 +119,8 @@ export interface PolicyView {
   defaultDeny: { exclude: string[] };
   /** The metrics scraper, if the policy names one. */
   metricsScraper?: string;
+  /** Whether the cluster runs Cilium's L7 proxy (toFQDNs, DNS proxy). */
+  l7Proxy: boolean;
   endpoints: EndpointView[];
   flows: Flow[];
   rules: RuleView[];

@@ -151,11 +151,21 @@ interface Group {
   ports: PortRange[];
 }
 
-/** One rule per peer, its flows' ports merged. */
-function groupByPeer(flows: Flow[], side: 'from' | 'to'): Group[] {
+/**
+ * One rule per peer, its flows' ports merged. Without an L7 proxy a DNS name
+ * can't be matched: it is the world, on the same ports.
+ */
+function groupByPeer(
+  flows: Flow[],
+  side: 'from' | 'to',
+  l7Proxy = true,
+): Group[] {
   const groups = new Map<string, Group>();
   for (const flow of flows) {
-    const peer = flow[side];
+    const peer: Peer =
+      !l7Proxy && flow[side].kind === 'fqdn'
+        ? { kind: 'entity', value: 'world' }
+        : flow[side];
     const key = `${peer.kind}:${peer.value}`;
     const group = groups.get(key) ?? { peer, flows: [], ports: [] };
     group.flows.push(flow);
@@ -224,7 +234,17 @@ function comment(group: Group, direction: 'ingress' | 'egress'): string {
     group.flows.every(f => f.reason.via === 'within')
       ? 'its own pods'
       : `${direction === 'ingress' ? 'from' : 'to'} ${peer}`;
-  const reasons = [...new Set(group.flows.map(describeFlow))];
+  const reasons = [
+    ...new Set(
+      group.flows.map(f =>
+        f.to.kind === 'fqdn' && group.peer.kind === 'entity'
+          ? `${describeFlow(f)} (${
+              f.to.value
+            }: no L7 proxy on this cluster, so the world)`
+          : describeFlow(f),
+      ),
+    ),
+  ];
   const lines = [head];
   if (!(reasons.length === 1 && reasons[0] === 'between its own pods')) {
     lines.push(...reasons.map(r => `  ${r}`));
@@ -255,6 +275,7 @@ function renderDocument(
 
 function baseline(policy: CiliumEntity<PolicySpec>, cluster: string): Json {
   const spec = policy.spec;
+  const l7Proxy = spec.l7Proxy !== false;
   const exclude = spec.defaultDeny?.exclude ?? [];
   const dns = spec.dns ?? DEFAULT_DNS;
   const parsed = dns.selector ? parseLabelSelector(dns.selector) : undefined;
@@ -290,8 +311,8 @@ function baseline(policy: CiliumEntity<PolicySpec>, cluster: string): Json {
                 { port: '53', protocol: 'TCP' },
               ],
               // Through Cilium's DNS proxy, which is how toFQDNs learns
-              // the addresses behind a name.
-              rules: { dns: [{ matchPattern: '*' }] },
+              // the addresses behind a name (if there is one).
+              ...(l7Proxy ? { rules: { dns: [{ matchPattern: '*' }] } } : {}),
             },
           ],
         },
@@ -425,7 +446,7 @@ export function compilePolicy(
         ['egress', egressFlows, 'to'],
       ] as const) {
         const rendered: Json[] = [];
-        for (const group of groupByPeer(flows, side)) {
+        for (const group of groupByPeer(flows, side, spec.l7Proxy !== false)) {
           const rule = renderRule(group, direction, endpoint, graph, spec);
           if (!rule) continue;
           rendered.push(rule);
@@ -434,6 +455,7 @@ export function compilePolicy(
         if (
           direction === 'egress' &&
           endpoint.excluded &&
+          spec.l7Proxy !== false &&
           flows.some(f => f.to.kind === 'fqdn')
         ) {
           // Outside the default deny there is no DNS rule to learn names by.
@@ -538,6 +560,7 @@ export function compilePolicy(
     owner: spec.owner,
     cluster: clusterRef,
     defaultDeny: { exclude: spec.defaultDeny?.exclude ?? [] },
+    l7Proxy: spec.l7Proxy !== false,
     metricsScraper: spec.metrics?.scraper
       ? stringifyEntityRef(
           parseEntityRef(spec.metrics.scraper, {

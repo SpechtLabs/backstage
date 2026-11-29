@@ -73,6 +73,12 @@ export type PolicySpec = Common & {
   };
   /** Let an endpoint's own pods reach each other. Default true. */
   allowWithin?: boolean;
+  /**
+   * Whether the cluster's Cilium runs its L7 proxy (Envoy and the DNS proxy).
+   * Default true. Without it there are no toFQDNs rules: a DNS name is
+   * allowed as `world` on the same ports, and DNS isn't proxied.
+   */
+  l7Proxy?: boolean;
   /** The cluster DNS, which every pod may query. Default kube-dns. */
   dns?: PodSelectorSpec;
   /**
@@ -209,6 +215,7 @@ const VALIDATORS: {
     c.string('cluster', true);
     c.bool('catalogRules');
     c.bool('allowWithin');
+    c.bool('l7Proxy');
     const deny = spec.defaultDeny;
     if (deny !== undefined) {
       if (!isObject(deny)) c.errors.push('spec.defaultDeny must be an object');

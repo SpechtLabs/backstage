@@ -68,6 +68,7 @@ const overview: Overview = {
       owner: 'group:ops',
       cluster: 'resource:default/k8s',
       defaultDeny: { exclude: ['kube-system'] },
+      l7Proxy: true,
       endpoints: [
         {
           entityRef: web,

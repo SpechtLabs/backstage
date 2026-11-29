@@ -85,6 +85,13 @@ RUN --mount=type=cache,target=/home/node/.cache/yarn,sharing=locked,uid=1000,gid
 
 COPY --from=build --chown=node:node /app/packages/backend/dist/bundle/ ./
 COPY --chown=node:node app-config.yaml app-config.production.yaml ./
+# OpenTelemetry metrics, loaded with --require before the backend: plain
+# CommonJS outside the bundle, its packages are among the backend's
+# production dependencies installed above.
+COPY --chown=node:node packages/backend/src/instrumentation.js ./
 
-EXPOSE 7007
-CMD ["node", "packages/backend", "--config", "app-config.yaml", "--config", "app-config.production.yaml"]
+# 7007: the app and its API. 9464: Prometheus metrics (instrumentation.js).
+# The Helm chart replaces this CMD with its own command (k8s-deployment
+# apps/backstage/base/helm-values.yaml sets the same --require there).
+EXPOSE 7007 9464
+CMD ["node", "--require", "./instrumentation.js", "packages/backend", "--config", "app-config.yaml", "--config", "app-config.production.yaml"]

@@ -8,7 +8,7 @@
     "role": "backend"
   },
   "scripts": {
-    "start": "backstage-cli package start",
+    "start": "backstage-cli package start --require ./src/instrumentation.js",
     "build": "backstage-cli package build",
     "lint": "backstage-cli package lint",
     "test": "backstage-cli package test",
@@ -58,6 +58,11 @@
     "@backstage/plugin-techdocs-backend": "^2.4.3",
     "@backstage/plugin-user-settings-backend": "^0.4.9",
     "@estehsaan/backstage-plugin-techdocs-editor-backend": "^2.1.1",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/exporter-prometheus": "^0.301.2",
+    "@opentelemetry/instrumentation-runtime-node": "^0.38.0",
+    "@opentelemetry/sdk-metrics": "^3.1.1",
+    "@opentelemetry/sdk-node": "^0.301.2",
     "@spechtlabs/backstage-plugin-catalog-backend-module-cilium": "workspace:^",
     "@spechtlabs/backstage-plugin-catalog-backend-module-tailscale": "^0.1.1",
     "@spechtlabs/backstage-plugin-cilium-backend": "workspace:^",

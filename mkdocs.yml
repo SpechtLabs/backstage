@@ -1,5 +1,8 @@
 site_name: SpechtLabs Backstage
 nav:
   - Home: index.md
+  - Observability: observability.md
+  - Runbooks:
+      - Respond to a Backstage alert: runbooks/respond-to-a-backstage-alert.md
 plugins:
   - techdocs-core

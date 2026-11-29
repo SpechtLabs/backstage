@@ -121,8 +121,8 @@ backend.add(
 );
 
 // Cilium network policies from the catalog: a default deny per cluster and
-// an allow per flow its relations say there is (plugins/cilium-backend, a
-// prototype in this repo until it moves next to the Tailscale plugin)
+// an allow per flow its relations say there is
+// (SpechtLabs/backstage-plugin-cilium)
 backend.add(import('@spechtlabs/backstage-plugin-cilium-backend'));
 // kind: Cilium (catalog.rules decides where it may come from)
 backend.add(

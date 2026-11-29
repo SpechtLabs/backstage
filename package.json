@@ -22,7 +22,7 @@
     "prettier:check": "prettier --check .",
     "new": "backstage-cli new",
     "tailscale:diff": "node node_modules/@spechtlabs/backstage-plugin-tailscale-backend/bin/backstage-tailscale-diff",
-    "cilium:render": "node --require @backstage/cli/config/nodeTransform.cjs plugins/cilium-backend/src/cli.ts"
+    "cilium:render": "node node_modules/@spechtlabs/backstage-plugin-cilium-backend/bin/backstage-cilium-render"
   },
   "backstage": {
     "cli": {

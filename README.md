@@ -74,6 +74,23 @@ yarn tailscale:diff ~/src/gh/cedi/homelab/tailscale/policy.hujson \
 See the plugin's README for what it prints. Exit status 1 means a difference
 or an error.
 
+## Cilium
+
+The Cilium network policy pages come from
+[SpechtLabs/backstage-plugin-cilium](https://github.com/SpechtLabs/backstage-plugin-cilium),
+published to npm as `@spechtlabs/backstage-plugin-cilium` (app),
+`-cilium-backend` and `-catalog-backend-module-cilium` (backend), like the
+Tailscale plugin. Changes to the plugin go there; a new release here is a
+version bump. To render a cluster's policy from local checkouts and compare
+it with `apps/cilium-network-policies/cluster/<cluster>/policies.yaml`:
+
+```sh
+yarn cilium:render --policy specht-labs --flows --out /tmp/policies.yaml \
+  ../k8s-deployment ~/src/gh/cedi/homelab ../backstage_resources
+```
+
+Documentation: <https://backstage-cilium.specht-labs.de>.
+
 ## Upgrading Backstage by hand
 
 ```sh

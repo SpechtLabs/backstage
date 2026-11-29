@@ -13193,20 +13193,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@spechtlabs/backstage-plugin-cilium-backend@npm:^0.1.0":
-  version: 0.1.0
-  resolution: "@spechtlabs/backstage-plugin-cilium-backend@npm:0.1.0"
+"@spechtlabs/backstage-plugin-cilium-backend@npm:^0.1.2":
+  version: 0.1.2
+  resolution: "@spechtlabs/backstage-plugin-cilium-backend@npm:0.1.2"
   dependencies:
     "@backstage/backend-plugin-api": "npm:^1.12.0"
     "@backstage/catalog-model": "npm:^1.10.3"
     "@backstage/integration": "npm:^2.2.0"
     "@backstage/plugin-catalog-node": "npm:^3.0.0"
-    "@spechtlabs/backstage-plugin-cilium-common": "npm:^0.1.0"
+    "@spechtlabs/backstage-plugin-cilium-common": "npm:^0.1.1"
     express-promise-router: "npm:^4.1.1"
     yaml: "npm:^2.9.1"
   bin:
     backstage-cilium-render: bin/backstage-cilium-render
-  checksum: 10c0/36667041d2b61d13325e6f7a316f0e578ebb3408def17ee36f9e96ba172c4d6e2bafad8b4fcb6b7779e97ade4f5cec27b76c283ef3729418b19f58afc67ce36b
+  checksum: 10c0/864a934cce760650d61053a387584dde2c00e2e9c968ea0f251ee2cdec3764c0cb0813457c5924deae9116fd27c58db68957b2bda3ddfe3174254c7687d0c155
   languageName: node
   linkType: hard
 
@@ -13217,6 +13217,16 @@ __metadata:
     "@backstage/catalog-model": "npm:^1.10.3"
     "@backstage/types": "npm:^1.2.2"
   checksum: 10c0/d59a3cb7c450080ca9cf91d2e4671f01a4fb8e213308f19674e4527c0a432446a32c5532f045e2d2dfcd1b7af26ab88be9137e0d0ae82b0192360ca1e8502b4a
+  languageName: node
+  linkType: hard
+
+"@spechtlabs/backstage-plugin-cilium-common@npm:^0.1.1":
+  version: 0.1.1
+  resolution: "@spechtlabs/backstage-plugin-cilium-common@npm:0.1.1"
+  dependencies:
+    "@backstage/catalog-model": "npm:^1.10.3"
+    "@backstage/types": "npm:^1.2.2"
+  checksum: 10c0/1027b21523be4b56713a410cd924c6ee06b0d4142339eb1e2c717685b9567d5c51f381857d43094833bc0483503cf5ca89be644ed0109c126edd9bae93fd5ffe
   languageName: node
   linkType: hard
 
@@ -17626,7 +17636,7 @@ __metadata:
     "@opentelemetry/sdk-node": "npm:^0.301.2"
     "@spechtlabs/backstage-plugin-catalog-backend-module-cilium": "npm:^0.1.0"
     "@spechtlabs/backstage-plugin-catalog-backend-module-tailscale": "npm:^0.1.1"
-    "@spechtlabs/backstage-plugin-cilium-backend": "npm:^0.1.0"
+    "@spechtlabs/backstage-plugin-cilium-backend": "npm:^0.1.2"
     "@spechtlabs/backstage-plugin-tailscale-backend": "npm:^0.1.1"
     "@types/luxon": "npm:^3.7.6"
     app: "link:../app"

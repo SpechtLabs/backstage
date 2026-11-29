@@ -24,6 +24,8 @@ function named(flow: Flow): string[] {
       return [r.entity];
     case 'rule':
       return [r.rule];
+    case 'metrics':
+      return [r.scraper, r.entity];
     default:
       return [];
   }

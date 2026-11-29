@@ -56,6 +56,10 @@ spec:
     flow: pullRequest # or push
 ```
 
+With `metrics.scraper` the policy names its metrics scraper (a catalog
+entity with pods on the cluster, e.g. `component:grafana-k8s-monitoring`): it
+reaches every endpoint's `specht-labs.de/cilium-metrics-ports`.
+
 Other fields: `catalogRules` (default true: allow the relations' flows),
 `allowWithin` (default true: an endpoint's own pods reach each other), `dns`
 (default `kube-system`, `k8s-app=kube-dns`).
@@ -67,7 +71,8 @@ Resource and says where its pods are: `backstage.io/kubernetes-namespace` and
 `backstage.io/kubernetes-label-selector`, the annotations the Kubernetes tab
 uses. When that selector doesn't cover all of its pods (an operator and the
 proxies it runs), `specht-labs.de/cilium-selector` replaces it; `*` is every
-pod in the namespace.
+pod in the namespace. Pods spread over several namespaces (Cluster API's
+providers) list them in `specht-labs.de/cilium-namespaces`.
 
 ### Flows from relations
 
@@ -81,12 +86,14 @@ pod in the namespace.
 
 ### Annotations
 
-| On                                   | Annotation                       | Says                                                                                                                     |
-| ------------------------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Component, Resource, API             | `specht-labs.de/cilium-ports`    | the ports it is reached on, in the pod (after Service translation): `tcp:7007, udp:53`. An API's win over its provider's |
-| Component, Resource, API             | `specht-labs.de/cilium-allow`    | who else reaches it: `entity:world`, `entity:kube-apiserver`, `entity:remote-node`, `cidr:…`, catalog refs               |
-| API, or anything outside the cluster | `specht-labs.de/cilium-dst`      | where it is reached: `fqdn:api.github.com`, `fqdn:*.grafana.net`, `cidr:192.0.2.0/24`, `entity:kube-apiserver`           |
-| Component, Resource                  | `specht-labs.de/cilium-selector` | its pods, when `backstage.io/kubernetes-label-selector` doesn't select them all                                          |
+| On                                   | Annotation                            | Says                                                                                                                                                                                                           |
+| ------------------------------------ | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Component, Resource, API             | `specht-labs.de/cilium-ports`         | the ports it is reached on, in the pod (after Service translation): `tcp:7007, udp:53`. An API's win over its provider's                                                                                       |
+| Component, Resource, API             | `specht-labs.de/cilium-allow`         | who else reaches it: `entity:world`, `entity:kube-apiserver`, `entity:remote-node`, `cidr:…`, catalog refs                                                                                                     |
+| API, or anything outside the cluster | `specht-labs.de/cilium-dst`           | where it is reached: `fqdn:api.github.com`, `fqdn:*.grafana.net`, `cidr:192.0.2.0/24`, `entity:kube-apiserver`; `none` when it isn't reached over the network (a DNS zone, managed through its provider's API) |
+| Component, Resource                  | `specht-labs.de/cilium-selector`      | its pods, when `backstage.io/kubernetes-label-selector` doesn't select them all                                                                                                                                |
+| Component, Resource                  | `specht-labs.de/cilium-namespaces`    | its pods' namespaces, when there are several (replaces `backstage.io/kubernetes-namespace`)                                                                                                                    |
+| Component, Resource                  | `specht-labs.de/cilium-metrics-ports` | where the policy's metrics scraper reaches its pods: `tcp:9090`                                                                                                                                                |
 
 A flow with no ports is allowed on every port, and the policy warns about the
 destination.

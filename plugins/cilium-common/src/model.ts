@@ -81,6 +81,11 @@ export type PolicySpec = Common & {
    * them to the proxies of Services in the consumer's namespace.
    */
   tailnetEgress?: PodSelectorSpec & { consumerNamespaceLabel?: string };
+  /**
+   * The metrics scraper: a catalog entity on the cluster that reaches every
+   * endpoint's specht-labs.de/cilium-metrics-ports.
+   */
+  metrics?: { scraper: string };
   /** Where the rendered file goes, and how. */
   publish?: PublishSpec;
 };
@@ -215,6 +220,19 @@ const VALIDATORS: {
         c.errors.push('spec.defaultDeny.exclude must be a list of namespaces');
     }
     c.pods('dns');
+    const metrics = spec.metrics;
+    if (metrics !== undefined) {
+      if (
+        !isObject(metrics) ||
+        typeof metrics.scraper !== 'string' ||
+        !metrics.scraper
+      )
+        c.errors.push('spec.metrics.scraper must be an entity ref');
+      else if ('error' in parsePeer(metrics.scraper))
+        c.errors.push(
+          `spec.metrics.scraper: ${metrics.scraper} is not an entity ref`,
+        );
+    }
     const egress = c.pods('tailnetEgress');
     if (
       egress?.consumerNamespaceLabel !== undefined &&

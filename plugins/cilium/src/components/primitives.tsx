@@ -183,6 +183,12 @@ export function Reason(props: { flow: Flow }) {
           rule <EntityLink entityRef={r.rule} />
         </>
       );
+    case 'metrics':
+      return (
+        <>
+          <EntityLink entityRef={r.scraper} /> scrapes its metrics
+        </>
+      );
     default:
       return null;
   }

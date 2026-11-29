@@ -353,6 +353,84 @@ describe('compileAll', () => {
     ]);
   });
 
+  it('selects pods in several namespaces, skips what is not reached over the network, and scrapes metrics', () => {
+    const entities = catalog([
+      component(
+        'operators',
+        {
+          'specht-labs.de/cilium-namespaces': 'capi-system, caph-system',
+          'backstage.io/kubernetes-label-selector':
+            'control-plane=controller-manager',
+          'specht-labs.de/cilium-metrics-ports': 'tcp:8443',
+        },
+        { dependsOn: ['resource:k8s', 'resource:zone'] },
+      ),
+      resource('zone', 'dns-zone', { 'specht-labs.de/cilium-dst': 'none' }),
+      component('scraper', ns('monitoring', 'app=alloy')),
+    ]);
+    const policyEntity = entities.find(e => e.kind === 'Cilium')!;
+    (policyEntity.spec as any).metrics = { scraper: 'component:scraper' };
+    const [compiled] = compileAll(entities).policies;
+    const operators = compiled.endpoints.find(
+      e => e.entityRef === 'component:default/operators',
+    )!;
+    expect(operators.selectorText).toBe(
+      '{capi-system,caph-system}/control-plane=controller-manager',
+    );
+    expect(operators.namespaces).toEqual(['capi-system', 'caph-system']);
+    expect(operators.namespace).toBeUndefined();
+    expect(operators.metricsPorts).toEqual(['tcp:8443']);
+    expect(compiled.metricsScraper).toBe('component:default/scraper');
+    expect(flowsOf(compiled)).toContain(
+      'endpoint:component:default/scraper > endpoint:component:default/operators [tcp:8443] metrics',
+    );
+    // no flow and no note for the zone
+    expect(
+      compiled.diagnostics.filter(
+        d => d.entityRef === 'component:default/operators',
+      ),
+    ).toEqual([]);
+    const doc = yaml
+      .parseAllDocuments(compiled.text)
+      .map(d => d.toJS())
+      .find(d => d.metadata.name === 'allow-component-operators');
+    expect(doc.spec.endpointSelector).toEqual({
+      matchLabels: { 'control-plane': 'controller-manager' },
+      matchExpressions: [
+        {
+          key: 'io.kubernetes.pod.namespace',
+          operator: 'In',
+          values: ['capi-system', 'caph-system'],
+        },
+      ],
+    });
+    expect(doc.spec.ingress).toContainEqual({
+      fromEndpoints: [
+        {
+          matchLabels: {
+            'io.kubernetes.pod.namespace': 'monitoring',
+            app: 'alloy',
+          },
+        },
+      ],
+      toPorts: [{ ports: [{ port: '8443', protocol: 'TCP' }] }],
+    });
+  });
+
+  it('refuses a metrics scraper that has no pods on the cluster', () => {
+    const entities = catalog();
+    (entities.find(e => e.kind === 'Cilium')!.spec as any).metrics = {
+      scraper: 'component:ghost',
+    };
+    const [compiled] = compileAll(entities).policies;
+    expect(compiled.diagnostics).toContainEqual({
+      severity: 'error',
+      entityRef: 'cilium:default/k8s',
+      message:
+        'spec.metrics.scraper: component:default/ghost has no pods on resource:default/k8s',
+    });
+  });
+
   it('reports a cluster the catalog does not have', () => {
     const [missing] = compileAll([
       cilium('x', { type: 'policy', cluster: 'resource:gone' }),

@@ -7,9 +7,13 @@
  *   Component, Resource
  *     backstage.io/kubernetes-namespace       the namespace of its pods
  *     backstage.io/kubernetes-label-selector  which pods are its own
+ *     cilium-namespaces  its pods' namespaces, when there are several
+ *                        (it replaces the namespace above)
  *     cilium-selector    the pods, when the label selector above (made for
  *                        the Kubernetes tab) doesn't select all of them;
  *                        `*` for every pod in the namespace
+ *     cilium-metrics-ports  where the policy's metrics scraper reaches its
+ *                        pods (spec.metrics.scraper): `tcp:9090`
  *
  *   Component, Resource, API
  *     cilium-ports       the ports it is reached on, in the pod (after
@@ -22,16 +26,23 @@
  *   API, Component or Resource outside the cluster
  *     cilium-dst         where it is reached, outside the cluster:
  *                        `fqdn:api.github.com`, `fqdn:*.grafana.net`,
- *                        `cidr:10.0.0.0/8`, `entity:kube-apiserver`
+ *                        `cidr:10.0.0.0/8`, `entity:kube-apiserver`; or
+ *                        `none`: it isn't reached over the network (a DNS
+ *                        zone, reached through its provider's API)
  */
 export const ANNOTATION_KUBERNETES_NAMESPACE =
   'backstage.io/kubernetes-namespace';
 export const ANNOTATION_KUBERNETES_LABEL_SELECTOR =
   'backstage.io/kubernetes-label-selector';
 export const ANNOTATION_CILIUM_SELECTOR = 'specht-labs.de/cilium-selector';
+export const ANNOTATION_CILIUM_NAMESPACES = 'specht-labs.de/cilium-namespaces';
+export const ANNOTATION_CILIUM_METRICS_PORTS =
+  'specht-labs.de/cilium-metrics-ports';
 export const ANNOTATION_CILIUM_PORTS = 'specht-labs.de/cilium-ports';
 export const ANNOTATION_CILIUM_ALLOW = 'specht-labs.de/cilium-allow';
 export const ANNOTATION_CILIUM_DST = 'specht-labs.de/cilium-dst';
+/** cilium-dst: not a network destination. */
+export const DST_NONE = 'none';
 
 /**
  * The Tailscale plugin's: an API reached across the tailnet, and on which

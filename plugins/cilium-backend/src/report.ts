@@ -40,6 +40,7 @@ export function pullRequestBody(policy: PolicyView, baseUrl?: string) {
     `| consumesApi | ${count('consumesApi')} |`,
     `| dependsOn | ${count('dependsOn')} |`,
     `| specht-labs.de/cilium-allow | ${count('allow')} |`,
+    `| metrics scraping | ${count('metrics')} |`,
     `| rule entities | ${count('rule')} |`,
     `| within an endpoint | ${count('within')} |`,
     '',

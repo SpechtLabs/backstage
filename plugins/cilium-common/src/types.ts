@@ -46,7 +46,9 @@ export type FlowReason =
   /** An endpoint's own pods. */
   | { via: 'within'; entity: string }
   /** A rule entity. */
-  | { via: 'rule'; rule: string };
+  | { via: 'rule'; rule: string }
+  /** The policy's metrics scraper reaches `entity`'s metrics ports. */
+  | { via: 'metrics'; scraper: string; entity: string };
 
 export interface Flow {
   id: string;
@@ -64,12 +66,17 @@ export interface EndpointView {
   entityRef: string;
   title?: string;
   kind: string;
+  /** Its only namespace; unset with several, or none. */
   namespace?: string;
+  /** Every namespace of its pods; empty for every namespace. */
+  namespaces: string[];
   selector: LabelSelector;
   /** The selector as a string, namespace first. */
   selectorText: string;
   /** In a namespace left out of the default deny. */
   excluded: boolean;
+  /** Where the metrics scraper reaches it. */
+  metricsPorts: string[];
   /** Its CiliumClusterwideNetworkPolicy, if it has flows. */
   policyName?: string;
   lines?: Lines;
@@ -110,6 +117,8 @@ export interface PolicyView {
   owner: string;
   cluster: string;
   defaultDeny: { exclude: string[] };
+  /** The metrics scraper, if the policy names one. */
+  metricsScraper?: string;
   endpoints: EndpointView[];
   flows: Flow[];
   rules: RuleView[];

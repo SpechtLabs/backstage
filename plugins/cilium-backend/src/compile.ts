@@ -6,6 +6,7 @@ import {
 import {
   CILIUM_KIND,
   isCiliumOfType,
+  formatPort,
   mergePorts,
   parseLabelSelector,
   parsePort,
@@ -79,6 +80,10 @@ export function describeFlow(flow: Flow): string {
       return 'between its own pods';
     case 'rule':
       return `rule ${shortRef(r.rule)}`;
+    case 'metrics':
+      return `${shortRef(
+        r.scraper,
+      )} scrapes its metrics (specht-labs.de/cilium-metrics-ports)`;
     default:
       return '';
   }
@@ -109,6 +114,10 @@ function toPorts(ranges: PortRange[]): Json[] {
   ];
 }
 
+/** An endpoint's namespace, if it has exactly one. */
+const onlyNamespace = (endpoint: Endpoint) =>
+  endpoint.namespaces.length === 1 ? endpoint.namespaces[0] : undefined;
+
 function tailnetSelector(
   spec: PolicySpec,
   consumer: Endpoint,
@@ -120,8 +129,9 @@ function tailnetSelector(
     : undefined;
   const base = parsed && 'selector' in parsed ? parsed.selector : {};
   const labels = { ...base.matchLabels };
-  if (egress.consumerNamespaceLabel && consumer.namespace) {
-    labels[egress.consumerNamespaceLabel] = consumer.namespace;
+  const namespace = onlyNamespace(consumer);
+  if (egress.consumerNamespaceLabel && namespace) {
+    labels[egress.consumerNamespaceLabel] = namespace;
   }
   return podSelector(egress.namespace, {
     matchLabels: labels,
@@ -169,7 +179,7 @@ function renderRule(
     case 'endpoint': {
       const other = graph.endpoints.get(peer.value)!;
       out[ingress ? 'fromEndpoints' : 'toEndpoints'] = [
-        podSelector(other.namespace, other.selector),
+        podSelector(other.namespaces, other.selector),
       ];
       break;
     }
@@ -367,10 +377,12 @@ export function compilePolicy(
         entityRef: endpoint.ref,
         title: endpoint.entity.metadata.title,
         kind: endpoint.entity.kind,
-        namespace: endpoint.namespace,
+        namespace: onlyNamespace(endpoint),
+        namespaces: endpoint.namespaces,
         selector: endpoint.selector,
         selectorText: selectorText(endpoint),
         excluded: endpoint.excluded,
+        metricsPorts: endpoint.metricsPorts.map(formatPort),
         ingress: ingressFlows.map(f => f.id),
         egress: egressFlows.map(f => f.id),
       };
@@ -397,7 +409,7 @@ export function compilePolicy(
               ? ` Its namespace is left out of the default deny: this only allows.`
               : ''
           }`,
-          endpointSelector: podSelector(endpoint.namespace, endpoint.selector),
+          endpointSelector: podSelector(endpoint.namespaces, endpoint.selector),
           // Only allows: the default-deny policy decides what is enforced.
           enableDefaultDeny: { ingress: false, egress: false },
         },
@@ -444,12 +456,13 @@ export function compilePolicy(
   >();
   for (const flow of tailnetFlows) {
     const consumer = graph.endpoints.get(flow.from.value);
-    if (!consumer?.namespace || !spec.tailnetEgress) continue;
-    const list = byNamespace.get(consumer.namespace) ?? [];
+    const namespace = consumer && onlyNamespace(consumer);
+    if (!consumer || !namespace || !spec.tailnetEgress) continue;
+    const list = byNamespace.get(namespace) ?? [];
     const entry = list.find(e => e.consumer.ref === consumer.ref);
     if (entry) entry.flows.push(flow);
     else list.push({ consumer, flows: [flow] });
-    byNamespace.set(consumer.namespace, list);
+    byNamespace.set(namespace, list);
   }
   for (const [namespace, consumers] of [...byNamespace].sort()) {
     const selector = tailnetSelector(spec, consumers[0].consumer)!;
@@ -473,7 +486,7 @@ export function compilePolicy(
         ].join('\n'),
       );
       return {
-        fromEndpoints: [podSelector(consumer.namespace, consumer.selector)],
+        fromEndpoints: [podSelector(consumer.namespaces, consumer.selector)],
         ...(group.ports.length ? { toPorts: toPorts(group.ports) } : {}),
       };
     });
@@ -519,6 +532,14 @@ export function compilePolicy(
     owner: spec.owner,
     cluster: clusterRef,
     defaultDeny: { exclude: spec.defaultDeny?.exclude ?? [] },
+    metricsScraper: spec.metrics?.scraper
+      ? stringifyEntityRef(
+          parseEntityRef(spec.metrics.scraper, {
+            defaultKind: 'Component',
+            defaultNamespace: policy.metadata.namespace,
+          }),
+        )
+      : undefined,
     endpoints,
     flows: [...byId.values()],
     rules: ruleViews,

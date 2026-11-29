@@ -9,12 +9,15 @@ import {
 import {
   ANNOTATION_CILIUM_ALLOW,
   ANNOTATION_CILIUM_DST,
+  ANNOTATION_CILIUM_METRICS_PORTS,
+  ANNOTATION_CILIUM_NAMESPACES,
   ANNOTATION_CILIUM_PORTS,
   ANNOTATION_CILIUM_SELECTOR,
   ANNOTATION_KUBERNETES_LABEL_SELECTOR,
   ANNOTATION_KUBERNETES_NAMESPACE,
   ANNOTATION_TAILNET_DST,
   ANNOTATION_TAILNET_PORTS,
+  DST_NONE,
   annotationList,
   formatLabelSelector,
   formatPort,
@@ -57,6 +60,8 @@ import {
  *                 its providers run: whoever it names reaches it.
  *   within        an endpoint's own pods reach each other.
  *   rule          a Cilium entity of type rule.
+ *   metrics       the policy's metrics scraper (spec.metrics.scraper)
+ *                 reaches every endpoint's specht-labs.de/cilium-metrics-ports.
  *
  * Ports are the destination's specht-labs.de/cilium-ports (an API's win
  * over its provider's); a flow without any is allowed on every port.
@@ -65,12 +70,15 @@ import {
 export interface Endpoint {
   ref: string;
   entity: Entity;
-  namespace?: string;
+  /** Its pods' namespaces; empty for every namespace. */
+  namespaces: string[];
   selector: LabelSelector;
   excluded: boolean;
   gateway: boolean;
   /** specht-labs.de/cilium-ports; undefined if unset. */
   ports?: PortRange[];
+  /** specht-labs.de/cilium-metrics-ports. */
+  metricsPorts: PortRange[];
 }
 
 export interface Graph {
@@ -95,29 +103,43 @@ function targets(entity: Entity, type: string): string[] {
     .map(r => r.targetRef);
 }
 
-/** The selector for an endpoint's pods, namespace included. */
+/**
+ * The selector for an endpoint's pods, namespaces included: one namespace as
+ * a label, several as an In expression, none for every namespace.
+ */
 export function podSelector(
-  namespace: string | undefined,
+  namespaces: string | string[] | undefined,
   selector: LabelSelector,
 ): LabelSelector {
+  const list = (Array.isArray(namespaces) ? namespaces : [namespaces]).filter(
+    (n): n is string => !!n,
+  );
   const out: LabelSelector = {};
   const labels = {
-    ...(namespace ? { [NAMESPACE_LABEL]: namespace } : {}),
+    ...(list.length === 1 ? { [NAMESPACE_LABEL]: list[0] } : {}),
     ...selector.matchLabels,
   };
   if (Object.keys(labels).length) out.matchLabels = labels;
-  if (selector.matchExpressions?.length)
-    out.matchExpressions = selector.matchExpressions;
+  const expressions = [
+    ...(list.length > 1
+      ? [{ key: NAMESPACE_LABEL, operator: 'In' as const, values: list }]
+      : []),
+    ...(selector.matchExpressions ?? []),
+  ];
+  if (expressions.length) out.matchExpressions = expressions;
   return out;
 }
 
 export function selectorText(endpoint: {
-  namespace?: string;
+  namespaces: string[];
   selector: LabelSelector;
 }) {
   const labels = formatLabelSelector(endpoint.selector);
-  const ns = endpoint.namespace ? `${endpoint.namespace}/` : '*/';
-  return `${ns}${labels || '*'}`;
+  const { namespaces } = endpoint;
+  let ns = '*';
+  if (namespaces.length === 1) ns = namespaces[0];
+  else if (namespaces.length > 1) ns = `{${namespaces.join(',')}}`;
+  return `${ns}/${labels || '*'}`;
 }
 
 export function buildGraph(
@@ -159,10 +181,11 @@ export function buildGraph(
   }
   const excluded = new Set(spec.defaultDeny?.exclude ?? []);
 
-  const ports = (entity: Entity): PortRange[] | undefined => {
-    const entries = annotationList(
-      entity.metadata.annotations?.[ANNOTATION_CILIUM_PORTS],
-    );
+  const ports = (
+    entity: Entity,
+    annotation = ANNOTATION_CILIUM_PORTS,
+  ): PortRange[] | undefined => {
+    const entries = annotationList(entity.metadata.annotations?.[annotation]);
     if (!entries.length) return undefined;
     const parsed = entries.map(parsePort);
     const bad = entries.filter((_, i) => !parsed[i]);
@@ -170,7 +193,7 @@ export function buildGraph(
       problem(
         'error',
         stringifyEntityRef(entity),
-        `${ANNOTATION_CILIUM_PORTS}: not ports: ${bad.join(', ')}`,
+        `${annotation}: not ports: ${bad.join(', ')}`,
       );
       return undefined;
     }
@@ -184,11 +207,22 @@ export function buildGraph(
     if (ref === clusterRef) continue;
     if (!targets(entity, RELATION_DEPENDS_ON).includes(clusterRef)) continue;
     const annotations = entity.metadata.annotations ?? {};
-    const namespace = annotations[ANNOTATION_KUBERNETES_NAMESPACE]?.trim();
+    const listed = annotationList(annotations[ANNOTATION_CILIUM_NAMESPACES]);
+    const single = annotations[ANNOTATION_KUBERNETES_NAMESPACE]?.trim();
+    let namespaces: string[] = [];
+    if (listed.length) namespaces = listed;
+    else if (single) namespaces = [single];
     const override = annotations[ANNOTATION_CILIUM_SELECTOR]?.trim();
     const labels =
       override ?? annotations[ANNOTATION_KUBERNETES_LABEL_SELECTOR]?.trim();
-    if (!namespace && !labels) continue; // no pods, as far as the catalog says
+    if (!namespaces.length && !labels) continue; // no pods, as far as the catalog says
+    const badNamespaces = namespaces.filter(
+      n => !/^[a-z0-9]([-a-z0-9]*[a-z0-9])?$/.test(n),
+    );
+    if (badNamespaces.length) {
+      problem('error', ref, `not namespaces: ${badNamespaces.join(', ')}`);
+      continue;
+    }
     let selector: LabelSelector = {};
     if (labels && labels !== '*') {
       const parsed = parseLabelSelector(labels);
@@ -201,21 +235,32 @@ export function buildGraph(
       }
       selector = parsed.selector;
     }
-    if (!namespace) {
+    if (!namespaces.length) {
       problem(
         'warning',
         ref,
-        `no ${ANNOTATION_KUBERNETES_NAMESPACE}: its policy selects ${labels} in every namespace`,
+        `no ${ANNOTATION_KUBERNETES_NAMESPACE} or ${ANNOTATION_CILIUM_NAMESPACES}: its policy selects ${labels} in every namespace`,
+      );
+    }
+    const partly = namespaces.filter(n => excluded.has(n));
+    if (partly.length && partly.length < namespaces.length) {
+      problem(
+        'warning',
+        ref,
+        `only some of its namespaces are left out of the default deny (${partly.join(
+          ', ',
+        )})`,
       );
     }
     graph.endpoints.set(ref, {
       ref,
       entity,
-      namespace,
+      namespaces,
       selector,
-      excluded: !!namespace && excluded.has(namespace),
+      excluded: !!namespaces.length && namespaces.every(n => excluded.has(n)),
       gateway: entity.kind === 'Resource' && entity.spec?.type === 'gateway',
       ports: ports(entity),
+      metricsPorts: ports(entity, ANNOTATION_CILIUM_METRICS_PORTS) ?? [],
     });
   }
 
@@ -267,6 +312,8 @@ export function buildGraph(
       entity.metadata.annotations?.[ANNOTATION_CILIUM_DST],
     );
     if (!entries.length) return undefined;
+    // Not a network destination at all.
+    if (entries.length === 1 && entries[0] === DST_NONE) return [];
     const out: Peer[] = [];
     for (const entry of entries) {
       const parsed = parsePeer(entry);
@@ -545,6 +592,37 @@ export function buildGraph(
       }`,
     );
     return [];
+  }
+
+  // metrics
+  const scraperRef = spec.metrics?.scraper
+    ? stringifyEntityRef(
+        parseEntityRef(spec.metrics.scraper, {
+          defaultKind: 'Component',
+          defaultNamespace: policy.metadata.namespace,
+        }),
+      )
+    : undefined;
+  if (scraperRef && catalogRules) {
+    if (!graph.endpoints.has(scraperRef)) {
+      problem(
+        'error',
+        policyRef,
+        `spec.metrics.scraper: ${scraperRef} has no pods on ${clusterRef}`,
+      );
+    } else {
+      for (const endpoint of graph.endpoints.values()) {
+        if (endpoint.ref === scraperRef || !endpoint.metricsPorts.length)
+          continue;
+        add(
+          endpointPeer(scraperRef),
+          endpointPeer(endpoint.ref),
+          endpoint.metricsPorts,
+          { via: 'metrics', scraper: scraperRef, entity: endpoint.ref },
+          endpoint.ref,
+        );
+      }
+    }
   }
 
   // within

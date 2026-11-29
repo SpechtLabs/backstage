@@ -43,6 +43,9 @@ if (isMainThread) {
   } = require('@opentelemetry/instrumentation-runtime-node');
 
   const port = Number(process.env.OTEL_EXPORTER_PROMETHEUS_PORT ?? 9464);
+  // The exporter defaults to localhost, which in the pod is ::1 only: Alloy
+  // couldn't reach it. Every interface, unless the env says otherwise.
+  const host = process.env.OTEL_EXPORTER_PROMETHEUS_HOST ?? '0.0.0.0';
 
   const buckets = boundaries => ({
     type: AggregationType.EXPLICIT_BUCKET_HISTOGRAM,
@@ -115,7 +118,7 @@ if (isMainThread) {
 
   const sdk = new NodeSDK({
     serviceName: process.env.OTEL_SERVICE_NAME ?? 'backstage',
-    metricReaders: [new PrometheusExporter({ port })],
+    metricReaders: [new PrometheusExporter({ host, port })],
     views,
     instrumentations: [new RuntimeNodeInstrumentation()],
   });

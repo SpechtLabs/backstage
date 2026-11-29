@@ -76,6 +76,13 @@ app:
               row: 6
               width: 4
               height: 4
+            # Open pull requests in the GitHub organization, with the user's
+            # GitHub token (packages/app/src/modules/home/OpenPullRequests.tsx).
+            - component: OpenPullRequests
+              column: 0
+              row: 10
+              width: 12
+              height: 8
 
 organization:
   name: SpechtLabs

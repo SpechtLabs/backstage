@@ -1,6 +1,7 @@
 import { createFrontendModule } from '@backstage/frontend-plugin-api';
 import { HomePageWidgetBlueprint } from '@backstage/plugin-home-react/alpha';
 import { MarkdownContent } from '@backstage/core-components';
+import { OpenPullRequests } from './OpenPullRequests';
 
 const content = `
 The catalog of everything SpechtLabs runs: services, the infrastructure
@@ -38,7 +39,18 @@ const welcomeWidget = HomePageWidgetBlueprint.make({
   },
 });
 
+const openPullRequestsWidget = HomePageWidgetBlueprint.make({
+  name: 'open-pull-requests',
+  params: {
+    name: 'OpenPullRequests',
+    title: 'Open pull requests',
+    description:
+      'Every open pull request in the SpechtLabs GitHub organization',
+    components: async () => ({ Content: OpenPullRequests }),
+  },
+});
+
 export const homeModule = createFrontendModule({
   pluginId: 'home',
-  extensions: [welcomeWidget],
+  extensions: [welcomeWidget, openPullRequestsWidget],
 });
